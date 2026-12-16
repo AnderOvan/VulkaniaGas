@@ -1,96 +1,111 @@
-# 🌋 Vulkania Gas Online - Single Page Application (SPA)
+# Vulkania Gas Online
 
-> **Asignatura:** DSY1104 - Desarrollo Fullstack  
-> **Evaluación:** Evaluación Parcial 2 (EP2) - Duoc UC  
-> **Tecnologías:** React 18 + Vite + React Router DOM + Vitest + React Testing Library  
+**Asignatura:** DSY1104 Desarrollo Fullstack II · **Evaluación:** EFT · **Caso:** Forma C — Distribuidora Gas El Volcán
 
----
+Aplicación web de la distribuidora de gas licuado: una SPA en React (carpeta raíz, `src/`) que consume una API REST en
+Spring Boot (carpeta `BackendEV3/`). Los datos de negocio (usuarios y productos) viven en MySQL; `localStorage` solo
+guarda la sesión (token JWT).
 
-## 📋 Descripción del Proyecto
-**Vulkania Gas Online** es una Single Page Application (SPA) e-commerce moderna orientada a la distribución de cilindros de gas licuado (5kg, 11kg, 15kg y 45kg), cargas y accesorios a domicilio. 
+## Tecnologías
 
-El sistema cuenta con navegación fluida sin recargas de página, gestión global de carrito de compras con persistencia automática en `localStorage`, validaciones estrictas de formularios de usuario y suite de pruebas unitarias automatizadas.
+| Capa | Tecnologías |
+|---|---|
+| Frontend | React 19 · Vite · React Router 7 · Vitest + React Testing Library · oxlint |
+| Backend | Spring Boot 4 · Spring Security + JWT · JPA/Hibernate · Swagger (springdoc) · JDK 25 |
+| Base de datos | MySQL (XAMPP, puerto 3307) |
 
----
+## Requisitos
+- Node.js 20 o superior
+- JDK 25 (el `pom.xml` define `java.version` 25); Maven viene incluido con el wrapper `mvnw`
+- MySQL en `localhost:3307` (XAMPP). La base `vulkania_gas_db` se crea sola
 
-## 🎨 Identidad Visual y Paleta Volcánica
+## Ejecución
 
-La interfaz utiliza un diseño oscuro (*Dark Mode*) basado en colores de basalto, magma y lava:
+### Orden para levantar todo el sistema
+1. **MySQL** (XAMPP, puerto 3307).
+2. **Backend** (puerto 8080):
+   ```bash
+   cd BackendEV3/vulkanIA/vulkanIA
+   ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+   ```
+   - API: http://localhost:8080/api
+   - Swagger: http://localhost:8080/swagger-ui.html (botón **Authorize**: pega el token del login, sin la palabra Bearer)
+3. **Frontend** (puerto 5173), desde la raíz del repositorio:
+   ```bash
+   npm install
+   npm run dev                   # http://localhost:5173
+   ```
+   La URL de la API se define en `.env` (`VITE_API_URL=http://localhost:8080/api`).
 
-| Elemento | Uso CSS | Código Hex |
-| :--- | :--- | :--- |
-| **Fondo Principal** | Obsidiana / Basalto | `#0D0D11` |
-| **Tarjetas / Contenedores** | Piedra Volcánica | `#18181E` |
-| **Acento Primario** | Lava Fuego | `#FF3B00` |
-| **Acento Secundario** | Magma Amber | `#FF8800` |
-| **Texto Principal** | Platino / Titanio | `#F5F5F8` |
-| **Texto Secundario** | Ceniza | `#A0A0AB` |
-| **Bordes** | Líneas de Basalto | `#2A2A35` |
+### Configuración del backend
+- Revisa `BackendEV3/vulkanIA/vulkanIA/src/main/resources/application.properties` (hay un ejemplo en `application.properties.example`).
+- Recomendado: definir la clave JWT con la variable de entorno `JWT_SECRET` (mínimo 32 caracteres). Si no se define, se usa un valor de desarrollo.
+  - Windows PowerShell: `$env:JWT_SECRET="una-clave-propia-de-al-menos-32-caracteres"`
 
----
+### Cuentas de demostración
+- **Administrador:** `admin@vulkania.cl` / `admin123` (lo crea el backend al iniciar si la base está vacía, junto con cuatro productos de ejemplo).
+- **Cliente:** se crea desde «Registrarse» (RUT sin puntos ni guion, por ejemplo `123456785`).
 
-## 👥 Distribución del Grupo (3 Integrantes)
+## Funcionalidad
 
-### 🟢 Alumno 1: Layout, Páginas Públicas y Autenticación
-* **Componentes Layout:** `Header.jsx`, `Navbar.jsx`, `Footer.jsx`
-* **Vistas Públicas:** `Home.jsx`, `Nosotros.jsx`, `Blog.jsx`, `Contacto.jsx`
-* **Módulo de Autenticación:**
-  * `Login.jsx`: Formulario de acceso de clientes.
-  * `Registro.jsx`: Formulario con **validación estricta de RUT chileno (Módulo 11) sin puntos ni guion** y correo válido.
-* **Pruebas Unitarias (Vitest + RTL):**
-  * `src/tests/Navbar.test.jsx`
-  * `src/tests/Registro.test.jsx`
-  * `src/tests/Contacto.test.jsx`
+| Ruta | Acceso | Descripción |
+|---|---|---|
+| `/`, `/nosotros`, `/blog`, `/contacto` | Público | Páginas informativas |
+| `/productos` | Público | Catálogo desde la base de datos |
+| `/registro`, `/login` | Público | Alta de clientes e inicio de sesión (JWT) |
+| `/admin` | ADMIN | Resumen: total, stock crítico, valor del inventario |
+| `/admin/productos` | ADMIN | CRUD de productos |
+| `/admin/usuarios` | ADMIN | CRUD de usuarios, rol y estado |
 
-### 🟠 Alumno 2: E-Commerce, Carrito, LocalStorage y Checkout
-* **Capa de Datos:** `src/data/gasData.js` (Catálogo con precios CLP, stock, pesos y categorías).
-* **Estado Global:** `src/context/CartContext.jsx` con sincronización automática en `localStorage`.
-* **Vistas de Catálogo y Compra:** `Productos.jsx`, `DetalleProducto.jsx`, `Carrito.jsx`, `Checkout.jsx`.
-* **Pruebas Unitarias:** Pruebas de interacción con el carrito, ajuste de cantidades y persistencia de datos.
+Sin sesión, `/admin` redirige al login; con un cliente muestra «Acceso denegado». Si el backend está detenido,
+la aplicación informa el error y no muestra datos simulados.
 
-### 🔵 Alumno 3: Administración CRUD y Documentación ERS
-* **Panel Administrativo:** `AdminDashboard.jsx`, `AdminProductos.jsx` (alerta de stock crítico), `AdminUsuarios.jsx`.
-* **Testing de Spies:** Cobertura de funciones con `vi.fn()`.
-* **Entregables:** Documento ERS V2 e Informe de Cobertura de Testing.
+## API REST
 
----
+| Método | Ruta | Acceso |
+|---|---|---|
+| POST | `/api/usuarios/login`, `/api/usuarios/registro` | Público |
+| GET | `/api/productos`, `/api/productos/{id}` | Público |
+| POST / PUT / DELETE | `/api/productos[/{id}]` | ADMIN |
+| GET / POST | `/api/usuarios` | ADMIN |
+| GET / PUT / DELETE | `/api/usuarios/{id}` | ADMIN |
+| PATCH | `/api/usuarios/{id}/estado` | ADMIN |
 
-## 📂 Estructura del Proyecto
+Sin token: 401. Con rol insuficiente: 403. Errores de negocio: `{"mensaje": "..."}` con 400 (dato inválido), 404 o 409 (regla de negocio).
 
-```text
-VulkaniaGas/
-├── index.html
-├── package.json
-├── vite.config.js
-└── src/
-    ├── main.jsx
-    ├── index.css
-    ├── App.jsx
-    ├── components/
-    │   └── layout/
-    │       ├── Navbar.jsx
-    │       ├── Header.jsx
-    │       └── Footer.jsx
-    ├── context/
-    │   └── CartContext.jsx
-    ├── data/
-    │   └── gasData.js
-    ├── pages/
-    │   ├── Home.jsx
-    │   ├── Productos.jsx
-    │   ├── DetalleProducto.jsx
-    │   ├── Carrito.jsx
-    │   ├── Checkout.jsx
-    │   ├── Nosotros.jsx
-    │   ├── Blog.jsx
-    │   ├── Login.jsx
-    │   ├── Registro.jsx
-    │   ├── Contacto.jsx
-    │   └── admin/
-    │       ├── AdminDashboard.jsx
-    │       ├── AdminProductos.jsx
-    │       └── AdminUsuarios.jsx
-    └── tests/
-        ├── Navbar.test.jsx
-        ├── Registro.test.jsx
-        └── Contacto.test.jsx
+## Estructura
+
+```
+.
+├── src/                          Frontend (React)
+│   ├── services/api.js           cliente HTTP: agrega el token, trata 401/403
+│   ├── context/AuthContext.jsx   sesión (persiste al recargar, vence con el token)
+│   ├── components/RutaAdmin.jsx  protección de rutas por rol
+│   ├── components/layout/        Header, Navbar, Footer, Layout, AdminLayout
+│   ├── pages/                    páginas públicas y pages/admin
+│   └── tests/                    pruebas (Vitest)
+└── BackendEV3/
+    ├── GuiaInicio.md             guía de inicio del backend
+    └── vulkanIA/
+        ├── scripts/              scripts SQL
+        └── vulkanIA/             proyecto Spring Boot (config, controller, service, repository, model, dto)
+```
+
+## Pruebas
+
+```bash
+npm test                 # frontend (Vitest)
+npm run test:coverage    # frontend con cobertura
+npm run lint             # oxlint
+
+cd BackendEV3/vulkanIA/vulkanIA
+./mvnw test              # backend: JWT, reglas de usuarios (RUT, correo repetido, cuenta inactiva, último administrador) y validaciones de productos
+```
+
+## Scripts SQL (`BackendEV3/vulkanIA/scripts/`)
+- `01_schema.sql`: esquema de referencia (no es obligatorio; Hibernate crea las tablas).
+- `02_ajuste_categorias.sql`: solo si tu base tiene productos con la categoría antigua «Cilindros».
+- `03_consultas_protocolo.sql`: consultas para verificar el protocolo de integración.
+
+## Nota
+Las dependencias de Eureka y Gateway del `pom.xml` no se utilizan en esta evaluación.
