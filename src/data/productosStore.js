@@ -1,6 +1,3 @@
-// src/data/productosStore.js
-// Constantes y validación de productos para el panel admin.
-// Los datos ya NO se guardan aquí: viven en MySQL y se consumen desde la API REST.
 import { CATEGORIAS } from './gasData';
 
 export const STOCK_CRITICO = 10;
@@ -39,8 +36,9 @@ export const validarProducto = (datos, productos = [], idEditando = null) => {
     errores.peso = 'El peso es obligatorio (Ej: 11 kg).';
   }
 
-  if ((datos.imagen || '').trim() && !/^https?:\/\/\S+$/i.test(datos.imagen.trim())) {
-    errores.imagen = 'La imagen debe ser una URL que comience con http:// o https://';
+  const imagen = (datos.imagen || '').trim();
+  if (imagen && !imagen.startsWith('/') && !/^https?:\/\/\S+$/i.test(imagen)) {
+    errores.imagen = 'La imagen debe ser una URL http(s) o una ruta que comience con /';
   }
 
   return errores;

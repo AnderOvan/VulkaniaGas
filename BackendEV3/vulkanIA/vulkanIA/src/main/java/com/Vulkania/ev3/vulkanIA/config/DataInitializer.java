@@ -30,7 +30,7 @@ public class DataInitializer {
             if (productoRepository.count() == 0) {
                 Producto p1 = new Producto();
                 p1.setNombre("Cilindro Gas Licuado 5kg");
-                p1.setCategoria("Cilindros");
+                p1.setCategoria("Cilindros Completos");
                 p1.setPeso("5 kg");
                 p1.setPrecio(11990);
                 p1.setStock(25);
@@ -40,7 +40,7 @@ public class DataInitializer {
 
                 Producto p2 = new Producto();
                 p2.setNombre("Cilindro Gas Licuado 11kg");
-                p2.setCategoria("Cilindros");
+                p2.setCategoria("Cilindros Completos");
                 p2.setPeso("11 kg");
                 p2.setPrecio(19990);
                 p2.setStock(40);
@@ -50,7 +50,7 @@ public class DataInitializer {
 
                 Producto p3 = new Producto();
                 p3.setNombre("Cilindro Gas Licuado 15kg");
-                p3.setCategoria("Cilindros");
+                p3.setCategoria("Cilindros Completos");
                 p3.setPeso("15 kg");
                 p3.setPrecio(24990);
                 p3.setStock(30);
@@ -60,7 +60,7 @@ public class DataInitializer {
 
                 Producto p4 = new Producto();
                 p4.setNombre("Cilindro Gas Licuado 45kg");
-                p4.setCategoria("Cilindros");
+                p4.setCategoria("Cilindros Completos");
                 p4.setPeso("45 kg");
                 p4.setPrecio(68990);
                 p4.setStock(8);
